@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Agenda de Gestión Nico</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#F5F5F5;min-height:100vh}
+input,select,textarea,button{font-family:'DM Sans',sans-serif}
+
+/* LOGIN */
+#login-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:#111;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px}
+#login-box{background:#fff;border-radius:20px;padding:40px;width:100%;max-width:420px;text-align:center}
+#login-logo{width:64px;height:64px;background:#111;border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:28px;color:#fff;margin:0 auto 20px}
+#login-box h2{font-family:'Sora',sans-serif;font-weight:800;font-size:24px;color:#111;margin-bottom:6px}
+#login-box p{color:#9CA3AF;font-size:14px;margin-bottom:28px}
+.login-campo{margin-bottom:16px;text-align:left}
+.login-lbl{display:block;font-size:14px;font-weight:700;color:#555;margin-bottom:8px}
+.login-inp{width:100%;padding:16px 18px;border-radius:12px;border:2px solid #E5E7EB;font-size:17px;outline:none;background:#FAFAFA;color:#111}
+.login-inp:focus{border-color:#111}
+#btn-login{width:100%;padding:18px;border-radius:12px;border:none;background:#111;color:#fff;font-weight:800;font-size:18px;cursor:pointer;margin-top:8px}
+#btn-login:hover{background:#333}
+#login-error{color:#DC2626;font-size:14px;margin-top:12px;display:none}
+#login-loading{color:#9CA3AF;font-size:14px;margin-top:12px;display:none}
+
+/* APP */
+#app{display:none}
+#hdr{background:#111;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#logo{width:48px;height:48px;background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:20px;color:#111;flex-shrink:0}
+#hdr h1{color:#fff;font-family:'Sora',sans-serif;font-size:18px;font-weight:800;margin-left:12px}
+#hdr p{color:rgba(255,255,255,.45);font-size:12px;margin-top:2px;margin-left:12px}
+.hdr-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hdr-btn{border:none;border-radius:10px;padding:12px 16px;font-weight:800;font-size:14px;cursor:pointer}
+#btn-logout{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.2);border-radius:10px;padding:10px 14px;font-weight:700;font-size:13px;cursor:pointer}
+
+#tabs{background:#fff;border-bottom:2px solid #E5E7EB;padding:0 20px;display:flex;overflow-x:auto}
+.tab{padding:16px 18px;font-weight:700;font-size:15px;cursor:pointer;color:#9CA3AF;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab-active{color:#111 !important;border-bottom-color:#111 !important}
+
+#filters{padding:14px 20px;background:#fff;border-bottom:1.5px solid #E5E7EB;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fi{padding:12px 14px;border-radius:10px;border:2px solid #E5E7EB;font-size:15px;outline:none;background:#FAFAFA;color:#1F2937;min-width:150px}
+
+#kanban-view{padding:20px}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.col{background:#F9FAFB;border-radius:14px;padding:18px;border:2px solid #E5E7EB}
+.col-e{border-color:#FDE68A}.col-l{border-color:#BBF7D0}
+.col-hdr{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.col-dot{width:14px;height:14px;border-radius:50%}
+.col-tit{font-family:'Sora',sans-serif;font-weight:800;font-size:16px;color:#1F2937}
+.col-cnt{margin-left:auto;border-radius:20px;padding:3px 12px;font-size:14px;font-weight:700;color:#fff}
+.empty{text-align:center;color:#D1D5DB;font-size:14px;padding:30px 0}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);margin-bottom:14px}
+.card-pendiente{border-left:6px solid #EF4444;background:#FFF5F5}
+.card-en_curso{border-left:6px solid #EAB308;background:#FEFCE8}
+.card-finalizada{border-left:6px solid #16A34A;background:#F0FFF4}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px}
+.card-tit{font-weight:700;font-size:17px;color:#111;line-height:1.4;flex:1}
+.card-del{background:#FEE2E2;border:none;color:#DC2626;cursor:pointer;font-size:20px;padding:4px 10px;line-height:1;border-radius:8px;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag-cat{font-size:13px;font-weight:700;padding:5px 12px;border-radius:20px}
+.tag-enc{font-size:13px;padding:5px 12px;border-radius:20px;background:#F3F4F6;color:#374151;border:1px solid #E5E7EB}
+.tag-fecha{font-size:13px;padding:5px 10px;border-radius:20px;background:#EEF2FF;color:#4F46E5;font-weight:600}
+.card-notes{font-size:14px;color:#6B7280;margin:0 0 14px;line-height:1.6}
+.card-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.btn-mv{font-size:13px;padding:8px 14px;border-radius:20px;background:transparent;cursor:pointer;font-weight:700;border:2px solid}
+.btn-wp{font-size:13px;padding:8px 16px;border-radius:20px;background:#25D366;color:#fff;border:none;cursor:pointer;font-weight:700}
+.btn-edit-card{font-size:13px;padding:8px 14px;border-radius:20px;background:#F3F4F6;color:#374151;border:none;cursor:pointer;font-weight:700}
+
+#enc-view{padding:20px;display:none}
+.enc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.enc-header h2{font-family:'Sora',sans-serif;font-weight:800;font-size:20px;color:#111}
+#enc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.enc-card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:14px}
+.enc-top{display:flex;align-items:center;gap:14px}
+.enc-avatar{width:54px;height:54px;border-radius:50%;background:#111;display:flex;align-items:center;justify-content:center;font-family:'Sora',sans-serif;font-weight:800;font-size:22px;color:#fff;flex-shrink:0}
+.enc-nombre{font-weight:700;font-size:18px;color:#111;margin-bottom:4px}
+.enc-tel{font-size:14px;color:#6B7280}
+.enc-acciones{display:flex;gap:10px}
+.btn-enc-edit{flex:1;padding:14px;border-radius:10px;background:#111;color:#fff;border:none;cursor:pointer;font-weight:700;font-size:15px}
+.btn-enc-del{flex:1;padding:14px;border-radius:10px;background:#FEE2E2;color:#DC2626;border:none;cursor:pointer;font-weight:700;font-size:15px}
+
+#cal-view{padding:20px;display:none}
+#cal-layout{display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start}
+#cal-wrap{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+#cal-nav{background:#111;padding:16px 20px;display:flex;align-items:center;justify-content:space-between}
+#cal-nav button{background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:10px 18px;cursor:pointer;font-size:20px;font-weight:700}
+#cal-mes{color:#fff;font-family:'Sora',sans-serif;font-weight:800;font-size:17px}
+#cal-grid{padding:16px}
+.cal-dias-hdr{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:8px}
+.cal-dias-hdr span{text-align:center;font-size:11px;font-weight:700;color:#9CA3AF;text-transform:uppercase;padding:4px 0}
+#cal-dias{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dia-num{font-size:12px;font-weight:700;color:#374151;text-align:center;margin-bottom:3px}
+.dia-dot-e{width:7px;height:7px;border-radius:50%;background:#3B82F6;display:inline-block;margin:1px}
+#sidebar-box{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:16px}
+#sidebar-box h3{font-family:'Sora',sans-serif;font-weight:800;font-size:16px;color:#111;margin-bottom:14px}
+.cal-item{border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.cal-item-top{display:flex;justify-content:space-between;align-items:flex-start}
+.cal-item-tit{font-weight:700;font-size:14px;color:#111;flex:1}
+.cal-item-del{background:none;border:none;color:#D1D5DB;cursor:pointer;font-size:18px;padding:0}
+.cal-item-sub{font-size:12px;color:#6B7280;margin-top:4px}
+.sin-ev{text-align:center;color:#D1D5DB;font-size:14px;padding:20px 0}
+#prox-box{background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.07)}
+#prox-box h3{font-family:'Sora',sans-serif;font-weight:800;font-size:16px;color:#111;margin-bottom:12px}
+.prox-item{font-size:14px;color:#374151;padding:6px 0;border-bottom:1px solid #F3F4F6;display:flex;justify-content:space-between;gap:8px}
+
+#overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:9999;display:none;overflow-y:auto}
+#modal{background:#fff;border-radius:20px;width:96%;max-width:560px;margin:20px auto 40px}
+#modal-hdr{padding:26px 28px 22px;border-radius:20px 20px 0 0;display:flex;justify-content:space-between;align-items:center}
+#modal-hdr span{color:#fff;font-weight:800;font-size:22px;font-family:'Sora',sans-serif}
+#modal-cerrar{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:10px;padding:8px 16px;cursor:pointer;font-size:28px;line-height:1}
+#modal-body{padding:28px;display:block}
+.campo{display:block;margin-bottom:24px}
+.campo:last-child{margin-bottom:0}
+.lbl{display:block;font-size:19px;font-weight:700;color:#333;margin-bottom:10px}
+.inp{display:block;width:100%;padding:22px 20px;border-radius:14px;border:2.5px solid #D1D5DB;font-size:21px;outline:none;background:#fff;color:#111}
+.inp:focus{border-color:#111}
+select.inp{min-height:68px;width:100%}
+textarea.inp{min-height:140px;resize:vertical;line-height:1.5;width:100%}
+#modal-footer{padding:0 28px 30px;display:flex;gap:14px;justify-content:stretch}
+#btn-cancelar{flex:1;padding:20px;border-radius:14px;border:2.5px solid #D1D5DB;background:#fff;cursor:pointer;font-weight:700;font-size:19px}
+#btn-guardar{flex:2;padding:20px;border-radius:14px;border:none;background:#111;color:#fff;cursor:pointer;font-weight:700;font-size:19px}
+
+.loading-txt{text-align:center;color:#9CA3AF;padding:40px;font-size:15px}
+
+@media(max-width:800px){#board{grid-template-columns:1fr}#cal-layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div id="login-box">
+    <div id="login-logo">N</div>
+    <h2>Agenda de Gestión Nico</h2>
+    <p>Ingresá tus credenciales para continuar</p>
+    <div class="login-campo">
+      <label class="login-lbl">Email</label>
+      <input id="login-email" class="login-inp" type="email" placeholder="tu@email.com"/>
+    </div>
+    <div class="login-campo">
+      <label class="login-lbl">Contraseña</label>
+      <input id="login-pass" class="login-inp" type="password" placeholder="••••••••"/>
+    </div>
+    <button id="btn-login">Ingresar</button>
+    <div id="login-error">Email o contraseña incorrectos</div>
+    <div id="login-loading">Ingresando...</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div id="hdr">
+  <div style="display:flex;align-items:center">
+    <div id="logo">N</div>
+    <div><h1>Agenda de Gestión Nico</h1><p>Gestión &amp; Agenda</p></div>
+  </div>
+  <div class="hdr-btns">
+    <button class="hdr-btn" style="background:#fff;color:#111" id="btn-nueva-tarea">+ Tarea</button>
+    <button class="hdr-btn" style="background:rgba(255,255,255,.15);color:#fff;border:1.5px solid rgba(255,255,255,.3)" id="btn-nuevo-evento">📅 Evento</button>
+    <button class="hdr-btn" style="background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.2)" id="btn-nuevo-enc-hdr">👤 Encargado</button>
+    <button id="btn-logout">🚪 Salir</button>
+  </div>
+</div>
+
+<div id="tabs">
+  <div class="tab tab-active" id="tab-tareas" onclick="switchTab('tareas')">📋 Tareas</div>
+  <div class="tab" id="tab-enc" onclick="switchTab('enc')">👥 Encargados</div>
+  <div class="tab" id="tab-cal" onclick="switchTab('cal')">📅 Calendario</div>
+</div>
+
+<div id="kanban-view">
+  <div id="filters">
+    <input id="s-buscar" class="fi" placeholder="🔍 Buscar..."/>
+    <select id="s-cat" class="fi">
+      <option value="">Todas las categorías</option>
+      <option value="boliche">🎵 Boliche</option>
+      <option value="pista">🏍️ Pista</option>
+      <option value="parador">🏖️ Parador</option>
+      <option value="supermercado">🛒 Supermercado</option>
+      <option value="personales">⭐ Personales</option>
+      <option value="otras">📌 Otras</option>
+    </select>
+    <select id="s-enc" class="fi"><option value="">Todos los encargados</option></select>
+  </div>
+  <div id="board">
+    <div class="col">
+      <div class="col-hdr"><div class="col-dot" style="background:#EF4444"></div><span class="col-tit">Pendiente</span><span class="col-cnt" id="b-p" style="background:#EF4444">0</span></div>
+      <div id="cards-pendiente"></div>
+    </div>
+    <div class="col col-e">
+      <div class="col-hdr"><div class="col-dot" style="background:#EAB308"></div><span class="col-tit">En curso</span><span class="col-cnt" id="b-e" style="background:#EAB308">0</span></div>
+      <div id="cards-en_curso"></div>
+    </div>
+    <div class="col col-l">
+      <div class="col-hdr"><div class="col-dot" style="background:#16A34A"></div><span class="col-tit">Finalizada</span><span class="col-cnt" id="b-l" style="background:#16A34A">0</span></div>
+      <div id="cards-finalizada"></div>
+    </div>
+  </div>
+</div>
+
+<div id="enc-view">
+  <div class="enc-header">
+    <h2>👥 Encargados</h2>
+    <button class="hdr-btn" style="background:#111;color:#fff;font-size:15px;padding:14px 20px" id="btn-nuevo-enc">+ Nuevo encargado</button>
+  </div>
+  <div id="enc-grid"></div>
+</div>
+
+<div id="cal-view">
+  <div id="cal-layout">
+    <div id="cal-wrap">
+      <div id="cal-nav">
+        <button id="btn-mes-ant">&#8592;</button>
+        <span id="cal-mes"></span>
+        <button id="btn-mes-sig">&#8594;</button>
+      </div>
+      <div id="cal-grid">
+        <div class="cal-dias-hdr"><span>Dom</span><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span></div>
+        <div id="cal-dias"></div>
+      </div>
+    </div>
+    <div>
+      <div id="sidebar-box">
+        <h3 id="sidebar-tit">Seleccioná un día</h3>
+        <div id="ev-lista"><div class="sin-ev">Hacé clic en un día</div></div>
+      </div>
+      <div id="prox-box">
+        <h3>Próximos</h3>
+        <div id="prox-lista"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- fin #app -->
+
+<!-- MODAL -->
+<div id="overlay">
+  <div id="modal">
+    <div id="modal-hdr">
+      <span id="modal-tit">Nueva tarea</span>
+      <button id="modal-cerrar">×</button>
+    </div>
+    <div id="modal-body">
+      <div id="campos-tarea">
+        <div class="campo"><label class="lbl">Título *</label><input id="f-titulo" class="inp" placeholder="Escribí el título..."/></div>
+        <div class="campo"><label class="lbl">Categoría</label>
+          <select id="f-cat" class="inp">
+            <option value="boliche">🎵 Boliche</option>
+            <option value="pista">🏍️ Pista</option>
+            <option value="parador">🏖️ Parador</option>
+            <option value="supermercado">🛒 Supermercado</option>
+            <option value="personales">⭐ Personales</option>
+            <option value="otras">📌 Otras</option>
+          </select>
+        </div>
+        <div class="campo"><label class="lbl">Estado</label>
+          <select id="f-est" class="inp">
+            <option value="pendiente">Pendiente</option>
+            <option value="en_curso">En curso</option>
+            <option value="finalizada">Finalizada</option>
+          </select>
+        </div>
+        <div class="campo"><label class="lbl">Encargado</label><select id="f-enc" class="inp"><option value="">Sin asignar</option></select></div>
+        <div class="campo"><label class="lbl">Fecha</label><input id="f-fecha" type="date" class="inp"/></div>
+        <div class="campo"><label class="lbl">Notas</label><textarea id="f-notas" class="inp" placeholder="Detalles adicionales..."></textarea></div>
+      </div>
+      <div id="campos-evento" style="display:none">
+        <div class="campo"><label class="lbl">Título del evento *</label><input id="e-titulo" class="inp" placeholder="Ej: Reunión con proveedor"/></div>
+        <div class="campo"><label class="lbl">Fecha</label><input id="e-fecha" type="date" class="inp"/></div>
+        <div class="campo"><label class="lbl">Hora</label><input id="e-hora" type="time" class="inp"/></div>
+        <div class="campo"><label class="lbl">Notas</label><textarea id="e-notas" class="inp" placeholder="Detalles..."></textarea></div>
+      </div>
+      <div id="campos-enc" style="display:none">
+        <div class="campo"><label class="lbl">Nombre *</label><input id="enc-nombre" class="inp" placeholder="Ej: Juan"/></div>
+        <div class="campo"><label class="lbl">Número de WhatsApp *</label><input id="enc-tel" class="inp" placeholder="Ej: 59899123456"/>
+          <p style="color:#9CA3AF;font-size:14px;margin-top:8px">Sin el signo +. Uruguay: 598, Argentina: 54</p>
+        </div>
+      </div>
+    </div>
+    <div id="modal-footer">
+      <button id="btn-cancelar">Cancelar</button>
+      <button id="btn-guardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIREBASE SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+<script>
+// FIREBASE CONFIG
+var firebaseConfig = {
+  apiKey: "AIzaSyCllsczko4hNM2K7ksrG_wf6hsjQ4ooNbg",
+  authDomain: "agenda-nico-b737f.firebaseapp.com",
+  databaseURL: "https://agenda-nico-b737f-default-rtdb.firebaseio.com",
+  projectId: "agenda-nico-b737f",
+  storageBucket: "agenda-nico-b737f.firebasestorage.app",
+  messagingSenderId: "777035241808",
+  appId: "1:777035241808:web:457ebf07de197740357455"
+};
+firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();
+var db = firebase.database();
+
+// LOGIN
+document.getElementById("btn-login").onclick = function(){
+  var email = document.getElementById("login-email").value.trim();
+  var pass = document.getElementById("login-pass").value;
+  document.getElementById("login-error").style.display="none";
+  document.getElementById("login-loading").style.display="block";
+  auth.signInWithEmailAndPassword(email, pass)
+    .catch(function(){
+      document.getElementById("login-error").style.display="block";
+      document.getElementById("login-loading").style.display="none";
+    });
+};
+document.getElementById("login-pass").onkeydown = function(e){ if(e.key==="Enter") document.getElementById("btn-login").click(); };
+
+auth.onAuthStateChanged(function(user){
+  if(user){
+    document.getElementById("login-screen").style.display="none";
+    document.getElementById("app").style.display="block";
+    cargarDatos();
+  } else {
+    document.getElementById("login-screen").style.display="flex";
+    document.getElementById("app").style.display="none";
+  }
+});
+
+document.getElementById("btn-logout").onclick = function(){ auth.signOut(); };
+
+// DATOS
+var tareas=[], eventos=[], encargados=[], editId=null, modoModal="tarea";
+var mesActual=new Date().getMonth(), anioActual=new Date().getFullYear(), diaSeleccionado=null;
+
+var CATS={
+  boliche:     {label:"Boliche",     emoji:"🎵",color:"#6366F1",bg:"#EEF2FF"},
+  pista:       {label:"Pista",       emoji:"🏍️",color:"#D97706",bg:"#FEF3C7"},
+  parador:     {label:"Parador",     emoji:"🏖️",color:"#10B981",bg:"#D1FAE5"},
+  supermercado:{label:"Supermercado",emoji:"🛒",color:"#3B82F6",bg:"#DBEAFE"},
+  personales:  {label:"Personales",  emoji:"⭐",color:"#EC4899",bg:"#FCE7F3"},
+  otras:       {label:"Otras",       emoji:"📌",color:"#6B7280",bg:"#F3F4F6"}
+};
+var COLS={pendiente:{label:"Pendiente",color:"#EF4444"},en_curso:{label:"En curso",color:"#EAB308"},finalizada:{label:"Finalizada",color:"#16A34A"}};
+var STATUS_BG={pendiente:"#FFF5F5",en_curso:"#FEFCE8",finalizada:"#F0FFF4"};
+var STATUS_COLOR={pendiente:"#EF4444",en_curso:"#EAB308",finalizada:"#16A34A"};
+
+function cargarDatos(){
+  db.ref("tareas").on("value", function(snap){ tareas=[]; snap.forEach(function(c){var d=c.val();d.id=c.key;tareas.push(d);}); renderKanban(); });
+  db.ref("eventos").on("value", function(snap){ eventos=[]; snap.forEach(function(c){var d=c.val();d.id=c.key;eventos.push(d);}); if(document.getElementById("cal-view").style.display!=="none"){renderCal();renderProximos();} });
+  db.ref("encargados").on("value", function(snap){ encargados=[]; snap.forEach(function(c){var d=c.val();d.id=c.key;encargados.push(d);}); renderKanban(); if(document.getElementById("enc-view").style.display!=="none") renderEncargados(); });
+}
+
+function fbSaveT(t){ if(t.id){ db.ref("tareas/"+t.id).set(t); } else { var ref=db.ref("tareas").push(); t.id=ref.key; ref.set(t); } }
+function fbDelT(id){ db.ref("tareas/"+id).remove(); }
+function fbSaveE(e){ if(e.id){ db.ref("eventos/"+e.id).set(e); } else { var ref=db.ref("eventos").push(); e.id=ref.key; ref.set(e); } }
+function fbDelE(id){ db.ref("eventos/"+id).remove(); }
+function fbSaveEnc(e){ if(e.id){ db.ref("encargados/"+e.id).set(e); } else { var ref=db.ref("encargados").push(); e.id=ref.key; ref.set(e); } }
+function fbDelEnc(id){ db.ref("encargados/"+id).remove(); }
+
+function hoy(){return new Date().toISOString().split("T")[0];}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+function switchTab(tab){
+  document.getElementById("tab-tareas").className="tab"+(tab==="tareas"?" tab-active":"");
+  document.getElementById("tab-enc").className="tab"+(tab==="enc"?" tab-active":"");
+  document.getElementById("tab-cal").className="tab"+(tab==="cal"?" tab-active":"");
+  document.getElementById("kanban-view").style.display=tab==="tareas"?"block":"none";
+  document.getElementById("enc-view").style.display=tab==="enc"?"block":"none";
+  document.getElementById("cal-view").style.display=tab==="cal"?"block":"none";
+  if(tab==="enc")renderEncargados();
+  if(tab==="cal"){renderCal();renderProximos();selDia(diaSeleccionado||hoy());}
+}
+
+function renderEncargados(){
+  if(!encargados.length){document.getElementById("enc-grid").innerHTML='<div style="text-align:center;color:#D1D5DB;padding:40px;font-size:16px">No hay encargados.</div>';return;}
+  var html="";
+  encargados.forEach(function(enc){
+    html+='<div class="enc-card"><div class="enc-top"><div class="enc-avatar">'+esc(enc.nombre.charAt(0).toUpperCase())+'</div><div><div class="enc-nombre">'+esc(enc.nombre)+'</div><div class="enc-tel">📱 '+esc(enc.tel)+'</div></div></div>';
+    html+='<div class="enc-acciones"><button class="btn-enc-edit" id="ee-'+enc.id+'">✏️ Editar</button><button class="btn-enc-del" id="ed-'+enc.id+'">🗑 Eliminar</button></div></div>';
+  });
+  document.getElementById("enc-grid").innerHTML=html;
+  encargados.forEach(function(enc){
+    document.getElementById("ee-"+enc.id).onclick=function(){abrirEditEnc(enc.id);};
+    document.getElementById("ed-"+enc.id).onclick=function(){if(!confirm("¿Eliminar?"))return;fbDelEnc(enc.id);};
+  });
+}
+
+function fillEncSelect(selVal){
+  var html='<option value="">Sin asignar</option>';
+  encargados.forEach(function(e){html+='<option value="'+esc(e.nombre)+'"'+(e.nombre===selVal?' selected':'')+'>'+esc(e.nombre)+'</option>';});
+  document.getElementById("f-enc").innerHTML=html;
+}
+function renderFiltroEnc(){
+  var sel=document.getElementById("s-enc").value;
+  var html='<option value="">Todos los encargados</option>';
+  var nombres=[];
+  tareas.forEach(function(t){if(t.encargado&&nombres.indexOf(t.encargado)<0)nombres.push(t.encargado);});
+  nombres.sort().forEach(function(n){html+='<option value="'+esc(n)+'"'+(n===sel?' selected':'')+'>'+esc(n)+'</option>';});
+  document.getElementById("s-enc").innerHTML=html;
+}
+
+function renderKanban(){
+  renderFiltroEnc();
+  var q=document.getElementById("s-buscar").value.toLowerCase();
+  var cat=document.getElementById("s-cat").value;
+  var enc=document.getElementById("s-enc").value;
+  var fs=tareas.filter(function(t){
+    if(cat&&t.categoria!==cat)return false;
+    if(enc&&t.encargado!==enc)return false;
+    if(q&&t.titulo.toLowerCase().indexOf(q)<0&&(t.encargado||"").toLowerCase().indexOf(q)<0)return false;
+    return true;
+  });
+  var colIds=["pendiente","en_curso","finalizada"];
+  var bIds={pendiente:"b-p",en_curso:"b-e",finalizada:"b-l"};
+  colIds.forEach(function(col){
+    var cc=fs.filter(function(t){return t.status===col;});
+    document.getElementById(bIds[col]).textContent=cc.length;
+    var html="";
+    if(!cc.length){html='<div class="empty">Sin tareas</div>';}
+    else{
+      cc.forEach(function(t){
+        var c2=CATS[t.categoria]||{emoji:"📌",color:"#6B7280",bg:"#F3F4F6",label:t.categoria};
+        var encObj=encargados.find(function(e){return e.nombre===t.encargado;});
+        var wp="";
+        if(encObj&&encObj.tel){
+          var msg=encodeURIComponent("Hola "+t.encargado+", te asigné una tarea: *"+t.titulo+"*. Estado: "+COLS[col].label+"."+(t.notas?" Nota: "+t.notas:"")+(t.fecha?" Fecha: "+t.fecha:""));
+          wp='<a href="https://wa.me/'+encObj.tel.replace(/\D/g,"")+'?text='+msg+'" target="_blank"><button class="btn-wp" id="wp-'+t.id+'">💬 WhatsApp</button></a>';
+        }
+        html+='<div class="card card-'+col+'"><div class="card-top"><span class="card-tit">'+esc(t.titulo)+'</span><button class="card-del" id="del-'+t.id+'">✕</button></div>';
+        html+='<div class="tags"><span class="tag-cat" style="background:'+c2.bg+';color:'+c2.color+'">'+c2.emoji+' '+c2.label+'</span>';
+        if(t.encargado)html+='<span class="tag-enc">👤 '+esc(t.encargado)+'</span>';
+        if(t.fecha)html+='<span class="tag-fecha">📅 '+esc(t.fecha)+'</span>';
+        html+='</div>';
+        if(t.notas)html+='<p class="card-notes">'+esc(t.notas)+'</p>';
+        html+='<div class="card-actions">';
+        colIds.filter(function(c){return c!==col;}).forEach(function(c){html+='<button class="btn-mv" style="border-color:'+COLS[c].color+';color:'+COLS[c].color+'" id="mv-'+t.id+'-'+c+'">→ '+COLS[c].label+'</button>';});
+        html+='<button class="btn-edit-card" id="edit-'+t.id+'">✏️ Editar</button>'+wp+'</div></div>';
+      });
+    }
+    document.getElementById("cards-"+col).innerHTML=html;
+    cc.forEach(function(t){
+      var d=document.getElementById("del-"+t.id); if(d)d.onclick=function(){if(!confirm("¿Eliminar?"))return;fbDelT(t.id);};
+      var e2=document.getElementById("edit-"+t.id); if(e2)e2.onclick=function(){abrirEditTarea(t.id);};
+      colIds.filter(function(c){return c!==t.status;}).forEach(function(c){var m=document.getElementById("mv-"+t.id+"-"+c);if(m)m.onclick=function(){var upd=Object.assign({},t,{status:c});fbSaveT(upd);};});
+    });
+  });
+}
+
+function fechaStr(y,m,d){return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");}
+function renderCal(){
+  var meses=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+  document.getElementById("cal-mes").textContent=meses[mesActual]+" "+anioActual;
+  var hoyStr=hoy(), pd=new Date(anioActual,mesActual,1).getDay(), dim=new Date(anioActual,mesActual+1,0).getDate(), dma=new Date(anioActual,mesActual,0).getDate();
+  var total=Math.ceil((pd+dim)/7)*7, html="";
+  for(var i=0;i<total;i++){
+    var dia,mes,anio,esOtro=false;
+    if(i<pd){dia=dma-pd+i+1;mes=mesActual-1;anio=anioActual;if(mes<0){mes=11;anio--;}esOtro=true;}
+    else if(i>=pd+dim){dia=i-pd-dim+1;mes=mesActual+1;anio=anioActual;if(mes>11){mes=0;anio++;}esOtro=true;}
+    else{dia=i-pd+1;mes=mesActual;anio=anioActual;}
+    var fStr=fechaStr(anio,mes,dia);
+    var td=tareas.filter(function(t){return t.fecha===fStr;}), ed=eventos.filter(function(e){return e.fecha===fStr;});
+    var bg="transparent",brd="1.5px solid transparent",nc=esOtro?"#D1D5DB":"#374151";
+    if(fStr===hoyStr&&!esOtro)brd="1.5px solid #111";
+    if((td.length||ed.length)&&!esOtro)bg="#F5F3FF";
+    if(fStr===diaSeleccionado){bg="#E5E5E5";brd="1.5px solid #111";}
+    var dots="";
+    if(!esOtro){
+      td.slice(0,3).forEach(function(t){var dc=STATUS_COLOR[t.status]||"#6366F1";dots+='<div style="width:7px;height:7px;border-radius:50%;background:'+dc+';display:inline-block;margin:1px"></div>';});
+      ed.slice(0,3).forEach(function(){dots+='<div class="dia-dot-e"></div>';});
+    }
+    html+='<div style="min-height:58px;border-radius:10px;padding:6px 4px 4px;cursor:pointer;background:'+bg+';border:'+brd+'" id="dia-'+fStr+'">';
+    if(fStr===hoyStr&&!esOtro)html+='<div class="dia-num"><span style="background:#111;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;margin:0 auto;display:flex">'+dia+'</span></div>';
+    else html+='<div class="dia-num" style="color:'+nc+'">'+dia+'</div>';
+    if(dots)html+='<div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center">'+dots+'</div>';
+    html+='</div>';
+  }
+  document.getElementById("cal-dias").innerHTML=html;
+  for(var j=0;j<total;j++){
+    (function(idx){
+      var dia2,mes2,anio2;
+      if(idx<pd){dia2=dma-pd+idx+1;mes2=mesActual-1;anio2=anioActual;if(mes2<0){mes2=11;anio2--;}}
+      else if(idx>=pd+dim){dia2=idx-pd-dim+1;mes2=mesActual+1;anio2=anioActual;if(mes2>11){mes2=0;anio2++;}}
+      else{dia2=idx-pd+1;mes2=mesActual;anio2=anioActual;}
+      var fs2=fechaStr(anio2,mes2,dia2);
+      var el=document.getElementById("dia-"+fs2);
+      if(el)el.onclick=function(){selDia(fs2);};
+    })(j);
+  }
+}
+
+function selDia(fStr){
+  diaSeleccionado=fStr;renderCal();
+  var p=fStr.split("-"), d=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));
+  var dias=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  var mes2=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  document.getElementById("sidebar-tit").textContent=dias[d.getDay()]+" "+d.getDate()+" de "+mes2[d.getMonth()];
+  var td=tareas.filter(function(t){return t.fecha===fStr;}), ed=eventos.filter(function(e){return e.fecha===fStr;});
+  if(!td.length&&!ed.length){document.getElementById("ev-lista").innerHTML='<div class="sin-ev">Sin actividades este día</div>';return;}
+  var html="";
+  td.forEach(function(t){var c2=CATS[t.categoria]||{emoji:"📌",label:t.categoria};var bg=STATUS_BG[t.status]||"#F3F4F6";var bc=STATUS_COLOR[t.status]||"#6B7280";html+='<div class="cal-item" style="background:'+bg+';border-left:4px solid '+bc+'" id="cit-'+t.id+'"><div class="cal-item-top"><span class="cal-item-tit">'+esc(t.titulo)+'</span><button class="cal-item-del" id="cdt-'+t.id+'">×</button></div><div class="cal-item-sub">'+c2.emoji+' Tarea'+(t.encargado?' · 👤 '+esc(t.encargado):'')+'<span style="color:'+bc+';font-weight:700;margin-left:6px">→ ver tarea</span></div></div>';});
+  ed.forEach(function(ev){html+='<div class="cal-item" style="background:#EFF6FF;border-left:4px solid #3B82F6"><div class="cal-item-top"><span class="cal-item-tit">'+esc(ev.titulo)+'</span><button class="cal-item-del" id="cde-'+ev.id+'">×</button></div><div class="cal-item-sub">📅 Evento'+(ev.hora?' · 🕐 '+ev.hora:'')+'</div></div>';});
+  document.getElementById("ev-lista").innerHTML=html;
+  td.forEach(function(t){
+    var b=document.getElementById("cdt-"+t.id); if(b)b.onclick=function(e){e.stopPropagation();if(!confirm("¿Eliminar?"))return;fbDelT(t.id);selDia(fStr);};
+    var item=document.getElementById("cit-"+t.id); if(item)item.onclick=function(e){if(e.target.id==="cdt-"+t.id)return;switchTab("tareas");abrirEditTarea(t.id);};
+  });
+  ed.forEach(function(ev){var b=document.getElementById("cde-"+ev.id);if(b)b.onclick=function(){if(!confirm("¿Eliminar?"))return;fbDelE(ev.id);selDia(fStr);};});
+}
+
+function renderProximos(){
+  var hoyStr=hoy(), items=[];
+  tareas.filter(function(t){return t.fecha&&t.fecha>=hoyStr&&t.status!=="finalizada";}).forEach(function(t){items.push({titulo:t.titulo,fecha:t.fecha,hora:"",tipo:"t",status:t.status});});
+  eventos.filter(function(e){return e.fecha&&e.fecha>=hoyStr;}).forEach(function(e){items.push({titulo:e.titulo,fecha:e.fecha,hora:e.hora||"",tipo:"e"});});
+  items.sort(function(a,b){var r=a.fecha.localeCompare(b.fecha);return r!==0?r:a.hora.localeCompare(b.hora);});
+  items=items.slice(0,8);
+  if(!items.length){document.getElementById("prox-lista").innerHTML='<div class="sin-ev">Sin próximas</div>';return;}
+  var m3=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],html="";
+  items.forEach(function(it){var p=it.fecha.split("-"),d=new Date(parseInt(p[0]),parseInt(p[1])-1,parseInt(p[2]));var color=it.tipo==="t"?(STATUS_COLOR[it.status]||"#6366F1"):"#3B82F6";html+='<div class="prox-item"><span style="color:'+color+'">●</span><span style="flex:1;margin-left:6px">'+esc(it.titulo)+'</span><span style="color:#9CA3AF;font-size:13px">'+d.getDate()+" "+m3[d.getMonth()]+(it.hora?" "+it.hora:"")+'</span></div>';});
+  document.getElementById("prox-lista").innerHTML=html;
+}
+
+function cerrar(){document.getElementById("overlay").style.display="none";}
+function mostrarCampos(t){
+  document.getElementById("campos-tarea").style.display=t==="tarea"?"block":"none";
+  document.getElementById("campos-evento").style.display=t==="evento"?"block":"none";
+  document.getElementById("campos-enc").style.display=t==="enc"?"block":"none";
+}
+function abrirNuevaTarea(){modoModal="tarea";editId=null;document.getElementById("modal-hdr").style.background="#111";document.getElementById("modal-tit").textContent="Nueva tarea";document.getElementById("btn-guardar").textContent="Guardar tarea";mostrarCampos("tarea");document.getElementById("f-titulo").value="";document.getElementById("f-cat").value="boliche";document.getElementById("f-est").value="pendiente";document.getElementById("f-fecha").value=hoy();document.getElementById("f-notas").value="";fillEncSelect("");document.getElementById("overlay").style.display="block";}
+function abrirEditTarea(id){var t=tareas.find(function(x){return x.id===id;});if(!t)return;modoModal="tarea";editId=t.id;document.getElementById("modal-hdr").style.background="#111";document.getElementById("modal-tit").textContent="Editar tarea";document.getElementById("btn-guardar").textContent="Guardar cambios";mostrarCampos("tarea");document.getElementById("f-titulo").value=t.titulo||"";document.getElementById("f-cat").value=t.categoria||"boliche";document.getElementById("f-est").value=t.status||"pendiente";document.getElementById("f-fecha").value=t.fecha||hoy();document.getElementById("f-notas").value=t.notas||"";fillEncSelect(t.encargado||"");document.getElementById("overlay").style.display="block";}
+function abrirNuevoEvento(){modoModal="evento";editId=null;document.getElementById("modal-hdr").style.background="#1D4ED8";document.getElementById("modal-tit").textContent="Nuevo evento";document.getElementById("btn-guardar").textContent="Guardar evento";mostrarCampos("evento");document.getElementById("e-titulo").value="";document.getElementById("e-fecha").value=diaSeleccionado||hoy();document.getElementById("e-hora").value="";document.getElementById("e-notas").value="";document.getElementById("overlay").style.display="block";}
+function abrirEditEvento(id){var ev=eventos.find(function(e){return e.id===id;});if(!ev)return;modoModal="evento";editId=ev.id;document.getElementById("modal-hdr").style.background="#1D4ED8";document.getElementById("modal-tit").textContent="Editar evento";document.getElementById("btn-guardar").textContent="Guardar cambios";mostrarCampos("evento");document.getElementById("e-titulo").value=ev.titulo||"";document.getElementById("e-fecha").value=ev.fecha||hoy();document.getElementById("e-hora").value=ev.hora||"";document.getElementById("e-notas").value=ev.notas||"";document.getElementById("overlay").style.display="block";}
+function abrirNuevoEnc(){modoModal="enc";editId=null;document.getElementById("modal-hdr").style.background="#374151";document.getElementById("modal-tit").textContent="Nuevo encargado";document.getElementById("btn-guardar").textContent="Guardar encargado";mostrarCampos("enc");document.getElementById("enc-nombre").value="";document.getElementById("enc-tel").value="";document.getElementById("overlay").style.display="block";}
+function abrirEditEnc(id){var enc=encargados.find(function(e){return e.id===id;});if(!enc)return;modoModal="enc";editId=enc.id;document.getElementById("modal-hdr").style.background="#374151";document.getElementById("modal-tit").textContent="Editar encargado";document.getElementById("btn-guardar").textContent="Guardar cambios";mostrarCampos("enc");document.getElementById("enc-nombre").value=enc.nombre||"";document.getElementById("enc-tel").value=enc.tel||"";document.getElementById("overlay").style.display="block";}
+
+function guardar(){
+  if(modoModal==="tarea"){
+    var t=document.getElementById("f-titulo").value.trim();
+    if(!t){alert("Ingresá el título.");return;}
+    var d={titulo:t,categoria:document.getElementById("f-cat").value,status:document.getElementById("f-est").value,encargado:document.getElementById("f-enc").value,fecha:document.getElementById("f-fecha").value,notas:document.getElementById("f-notas").value.trim()};
+    if(editId){d.id=editId;}
+    fbSaveT(d);cerrar();
+  }else if(modoModal==="evento"){
+    var t2=document.getElementById("e-titulo").value.trim();
+    if(!t2){alert("Ingresá el título.");return;}
+    var d2={titulo:t2,fecha:document.getElementById("e-fecha").value,hora:document.getElementById("e-hora").value,notas:document.getElementById("e-notas").value.trim()};
+    if(editId){d2.id=editId;}
+    fbSaveE(d2);cerrar();
+  }else if(modoModal==="enc"){
+    var n=document.getElementById("enc-nombre").value.trim(),tel=document.getElementById("enc-tel").value.trim();
+    if(!n){alert("Ingresá el nombre.");return;}if(!tel){alert("Ingresá el número.");return;}
+    var d3={nombre:n,tel:tel.replace(/\D/g,"")};
+    if(editId){d3.id=editId;}
+    fbSaveEnc(d3);cerrar();
+  }
+}
+
+document.getElementById("btn-nueva-tarea").onclick=function(){switchTab("tareas");abrirNuevaTarea();};
+document.getElementById("btn-nuevo-evento").onclick=function(){switchTab("cal");abrirNuevoEvento();};
+document.getElementById("btn-nuevo-enc-hdr").onclick=function(){abrirNuevoEnc();};
+document.getElementById("btn-nuevo-enc").onclick=function(){abrirNuevoEnc();};
+document.getElementById("btn-guardar").onclick=guardar;
+document.getElementById("btn-cancelar").onclick=cerrar;
+document.getElementById("modal-cerrar").onclick=cerrar;
+document.getElementById("btn-mes-ant").onclick=function(){mesActual--;if(mesActual<0){mesActual=11;anioActual--;}renderCal();renderProximos();};
+document.getElementById("btn-mes-sig").onclick=function(){mesActual++;if(mesActual>11){mesActual=0;anioActual++;}renderCal();renderProximos();};
+document.getElementById("overlay").onclick=function(e){if(e.target.id==="overlay")cerrar();};
+document.getElementById("s-buscar").oninput=renderKanban;
+document.getElementById("s-cat").onchange=renderKanban;
+document.getElementById("s-enc").onchange=renderKanban;
+</script>
+</body>
+</html>
